@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<base target="_top">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0d9488">
+<title>ระบบบันทึกการดูแลผู้มีภาวะพึ่งพิง (LTC) - อบต.คำใหญ่</title>
+
+<!-- Bootstrap 5 -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.css" rel="stylesheet">
+<!-- SweetAlert2 -->
+<link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+<!-- Google Font ภาษาไทย -->
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --brand-green:#10b981;
+  --brand-green-dark:#047857;
+  --brand-blue:#0ea5e9;
+  --brand-blue-dark:#0369a1;
+  --brand-teal:#0d9488;
+  --brand-bg:#ecfdf5;
+  --brand-bg2:#e0f2fe;
+}
+*{font-family:'Prompt', sans-serif;}
+body{
+  background:linear-gradient(135deg, var(--brand-bg) 0%, var(--brand-bg2) 100%);
+  min-height:100vh;
+  color:#0f172a;
+}
+.navbar-ltc{
+  background:linear-gradient(90deg, var(--brand-green-dark), var(--brand-teal), var(--brand-blue-dark));
+  box-shadow:0 2px 12px rgba(0,0,0,.15);
+}
+.navbar-ltc .navbar-brand,
+.navbar-ltc .nav-link{color:#fff !important;}
+.navbar-ltc .nav-link.active{background:rgba(255,255,255,.18); border-radius:.5rem;}
+
+.brand-logo{
+  width:40px;height:40px;border-radius:50%;
+  background:#fff; display:inline-flex;align-items:center;justify-content:center;
+  color:var(--brand-green-dark);font-weight:700;
+}
+
+.page-title{
+  color:var(--brand-green-dark);
+  border-left:6px solid var(--brand-teal);
+  padding-left:12px;
+  margin-bottom:1rem;
+  font-weight:600;
+}
+
+.card-ltc{
+  border:none;
+  border-radius:14px;
+  box-shadow:0 4px 16px rgba(13,148,136,.10);
+}
+.card-ltc .card-header{
+  background:linear-gradient(90deg,var(--brand-green),var(--brand-teal));
+  color:#fff;
+  border-top-left-radius:14px!important;
+  border-top-right-radius:14px!important;
+  font-weight:500;
+}
+.btn-ltc{
+  background:linear-gradient(90deg,var(--brand-green),var(--brand-teal));
+  color:#fff;border:none;font-weight:500;
+}
+.btn-ltc:hover{background:linear-gradient(90deg,var(--brand-green-dark),var(--brand-blue-dark));color:#fff;}
+.btn-blue-ltc{
+  background:linear-gradient(90deg,var(--brand-blue),var(--brand-blue-dark));
+  color:#fff;border:none;
+}
+.btn-blue-ltc:hover{background:var(--brand-blue-dark);color:#fff;}
+
+.stat-card{
+  border-radius:14px; padding:18px; color:#fff;
+  box-shadow:0 4px 12px rgba(0,0,0,.08);
+}
+.stat-card.bg-g1{background:linear-gradient(135deg,#10b981,#059669);}
+.stat-card.bg-g2{background:linear-gradient(135deg,#06b6d4,#0369a1);}
+.stat-card.bg-g3{background:linear-gradient(135deg,#14b8a6,#0d9488);}
+.stat-card.bg-g4{background:linear-gradient(135deg,#22c55e,#16a34a);}
+.stat-card .num{font-size:2rem;font-weight:700;}
+
+.login-box{
+  max-width:420px; margin:80px auto; background:#fff;
+  padding:30px 28px; border-radius:18px; box-shadow:0 8px 30px rgba(13,148,136,.18);
+}
+.login-box .brand{
+  text-align:center; color:var(--brand-green-dark); margin-bottom:18px;
+}
+.login-box .brand i{font-size:3rem;}
+
+.footer-ltc{
+  background:linear-gradient(90deg, var(--brand-green-dark), var(--brand-teal), var(--brand-blue-dark));
+  color:#fff; padding:14px; text-align:center; margin-top:30px; font-size:.9rem;
+}
+.table-responsive{border-radius:10px;}
+.table thead th{background:var(--brand-teal);color:#fff; vertical-align:middle;}
+.form-label{font-weight:500; color:#065f46;}
+.section-title{color:var(--brand-blue-dark); font-weight:600; border-bottom:2px dashed var(--brand-blue); padding-bottom:4px; margin-top:14px;}
+.tab-pane{padding-top:16px;}
+.badge-grp-1{background:#10b981;}
+.badge-grp-2{background:#f59e0b;}
+.badge-grp-3{background:#ef4444;}
+.badge-grp-4{background:#7c3aed;}
+
+@media (max-width: 576px){
+  .stat-card .num{font-size:1.5rem;}
+  .page-title{font-size:1.15rem;}
+}
+.hide{display:none !important;}
+</style>
+</head>
+<body>
+
+<!-- ========== NAVBAR ========== -->
+<nav class="navbar navbar-expand-lg navbar-ltc sticky-top" id="mainNav" style="display:none;">
+  <div class="container-fluid">
+    <a class="navbar-brand d-flex align-items-center gap-2" href="#">
+      <span class="brand-logo"><i class="bi bi-heart-pulse-fill"></i></span>
+      <span class="d-none d-md-inline">ระบบ LTC อบต.คำใหญ่</span>
+      <span class="d-inline d-md-none">LTC</span>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item"><a class="nav-link menu-link active" data-page="dashboard" href="#"><i class="bi bi-speedometer2"></i> หน้าหลัก</a></li>
+        <li class="nav-item"><a class="nav-link menu-link" data-page="visit" href="#"><i class="bi bi-clipboard2-pulse"></i> บันทึกเยี่ยม</a></li>
+        <li class="nav-item"><a class="nav-link menu-link" data-page="visitList" href="#"><i class="bi bi-list-check"></i> รายการบันทึก</a></li>
+        <li class="nav-item"><a class="nav-link menu-link" data-page="recipient" href="#"><i class="bi bi-person-heart"></i> ผู้มีภาวะพึ่งพิง</a></li>
+        <li class="nav-item admin-only"><a class="nav-link menu-link" data-page="user" href="#"><i class="bi bi-people"></i> ผู้ใช้งาน</a></li>
+        <li class="nav-item admin-only"><a class="nav-link menu-link" data-page="log" href="#"><i class="bi bi-journal-text"></i> ประวัติการใช้งาน</a></li>
+        <li class="nav-item"><a class="nav-link menu-link" data-page="report" href="#"><i class="bi bi-graph-up"></i> รายงาน</a></li>
+      </ul>
+      <ul class="navbar-nav">
+        <li class="nav-item"><span class="nav-link"><i class="bi bi-person-circle"></i> <span id="userFullName">-</span> <span class="badge bg-light text-dark" id="userRole">-</span></span></li>
+        <li class="nav-item"><a class="nav-link" href="#" id="btnLogout"><i class="bi bi-box-arrow-right"></i> ออก</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- ========== LOGIN PAGE ========== -->
+<div id="pageLogin" class="container">
+  <div class="login-box">
+    <div class="brand">
+      <i class="bi bi-heart-pulse-fill"></i>
+      <h4 class="mt-2 mb-0">ระบบบันทึกการดูแล LTC</h4>
+      <p class="text-muted mb-0">อบต.คำใหญ่ / รพ.สต.บ้านคำใหญ่</p>
+    </div>
+    <div class="mb-3">
+      <label class="form-label"><i class="bi bi-person"></i> ชื่อผู้ใช้</label>
+      <input type="text" class="form-control" id="loginUsername" placeholder="username" autocomplete="username">
+    </div>
+    <div class="mb-3">
+      <label class="form-label"><i class="bi bi-lock"></i> รหัสผ่าน</label>
+      <input type="password" class="form-control" id="loginPassword" placeholder="••••••" autocomplete="current-password">
+    </div>
+    <button class="btn btn-ltc w-100" id="btnLogin"><i class="bi bi-box-arrow-in-right"></i> เข้าสู่ระบบ</button>
+    <div class="text-center mt-3 text-muted small">
+      ผู้ดูแล (CG) / เจ้าหน้าที่ / ผู้ดูแลระบบ
+    </div>
+  </div>
+</div>
+
+<!-- ========== MAIN CONTAINER ========== -->
+<div class="container my-3" id="mainContainer" style="display:none;">
+
+  <!-- Dashboard -->
+  <div class="page-view" id="pageDashboard">
+    <h4 class="page-title"><i class="bi bi-speedometer2"></i> หน้าหลัก / ภาพรวม</h4>
+    <div class="row g-3 mb-3">
+      <div class="col-6 col-md-3">
+        <div class="stat-card bg-g1">
+          <div class="d-flex justify-content-between">
+            <div><div class="small">ผู้มีภาวะพึ่งพิง</div><div class="num" id="statRecipients">0</div></div>
+            <i class="bi bi-person-heart" style="font-size:2.3rem;opacity:.6"></i>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card bg-g2">
+          <div class="d-flex justify-content-between">
+            <div><div class="small">CG / ผู้ดูแล</div><div class="num" id="statCGs">0</div></div>
+            <i class="bi bi-people" style="font-size:2.3rem;opacity:.6"></i>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card bg-g3">
+          <div class="d-flex justify-content-between">
+            <div><div class="small">บันทึกทั้งหมด</div><div class="num" id="statVisits">0</div></div>
+            <i class="bi bi-clipboard2-check" style="font-size:2.3rem;opacity:.6"></i>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card bg-g4">
+          <div class="d-flex justify-content-between">
+            <div><div class="small">บันทึกเดือนนี้</div><div class="num" id="statMonth">0</div></div>
+            <i class="bi bi-calendar-check" style="font-size:2.3rem;opacity:.6"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card card-ltc">
+      <div class="card-header"><i class="bi bi-clock-history"></i> บันทึกล่าสุด 10 รายการ</div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead><tr><th>วันที่</th><th>ผู้มีภาวะพึ่งพิง</th><th>CG</th><th>อาการ/ปัญหา</th></tr></thead>
+            <tbody id="recentVisitBody"><tr><td colspan="4" class="text-center text-muted">ไม่มีข้อมูล</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- บันทึกเยี่ยม -->
+  <div class="page-view hide" id="pageVisit">
+    <h4 class="page-title"><i class="bi bi-clipboard2-pulse"></i> บันทึกการเยี่ยม / ดูแลผู้มีภาวะพึ่งพิง</h4>
+    <div class="card card-ltc">
+      <div class="card-header"><i class="bi bi-journal-plus"></i> แบบบันทึกการปฏิบัติงาน CG</div>
+      <div class="card-body">
+        <form id="visitForm">
+          <input type="hidden" id="visitId">
+          <!-- ข้อมูลการเยี่ยม -->
+          <div class="section-title">ข้อมูลการเยี่ยม</div>
+          <div class="row g-2">
+            <div class="col-6 col-md-3">
+              <label class="form-label">วันที่เยี่ยม *</label>
+              <input type="date" class="form-control" id="visitDate" required>
+            </div>
+            <div class="col-6 col-md-3">
+              <label class="form-label">เวลาเยี่ยม *</label>
+              <input type="time" class="form-control" id="visitTime" required>
+            </div>
+            <div class="col-12 col-md-6">
+              <label class="form-label">ผู้มีภาวะพึ่งพิง *</label>
+              <select class="form-select" id="visitRecipient" required></select>
+            </div>
+            <div class="col-6 col-md-3">
+              <label class="form-label">ระยะเวลา (ชม.)</label>
+              <input type="number" step="0.5" class="form-control" id="visitDuration" value="1">
+            </div>
+            <div class="col-12 col-md-9">
+              <label class="form-label">ผู้บันทึก (CG)</label>
+              <input type="text" class="form-control" id="visitCG" readonly>
+            </div>
+          </div>
+
+          <!-- สัญญาณชีพ -->
+          <div class="section-title">สัญญาณชีพ (Vital Signs)</div>
+          <div class="row g-2">
+            <div class="col-6 col-md-3">
+              <label class="form-label">ความดัน (SYS)</label>
+              <input type="number" class="form-control" id="bpSys" placeholder="120">
+            </div>
+            <div class="col-6 col-md-3">
+              <label class="form-label">ความดัน (DIA)</label>
+              <input type="number" class="form-control" id="bpDia" placeholder="80">
+            </div>
+            <div class="col-6 col-md-2">
+              <label class="form-label">ชีพจร (HR)</label>
+              <input type="number" class="form-control" id="hr" placeholder="72">
+            </div>
+            <div class="col-6 col-md-2">
+              <label class="form-label">หายใจ (RR)</label>
+              <input type="number" class="form-control" id="rr" placeholder="20">
+            </div>
+            <div class="col-6 col-md-2">
+              <label class="form-label">อุณหภูมิ (°C)</label>
+              <input type="number" step="0.1" class="form-control" id="bt" placeholder="36.5">
+            </div>
+          </div>
+
+          <!-- กิจกรรม ADL -->
+          <div class="section-title">กิจกรรมการดูแล (ADL / IADL)</div>
+          <div class="row g-2">
+            <div class="col-6 col-md-4"><div class="form-check"><input class="form-check-input adl" type="checkbox" id="adlBath"><label class="form-check-label" for="adlBath"><i class="bi bi-droplet"></i> ทำความสะอาดร่างกาย/อาบน้ำ</label></div></div>
+            <div class="col-6 col-md-4"><div class="form-check"><input class="form-check-input adl" type="checkbox" id="adlDress"><label class="form-check-label" for="adlDress"><i class="bi bi-person-bounding-box"></i> แต่งกาย</label></div></div>
+            <div class="col-6 col-md-4"><div class="form-check"><input class="form-check-input adl" type="checkbox" id="adlFeed"><label class="form-check-label" for="adlFeed"><i class="bi bi-cup-hot"></i> ป้อนอาหาร/เตรียมอาหาร</label></div></div>
+            <div class="col-6 col-md-4"><div class="form-check"><input class="form-check-input adl" type="checkbox" id="adlToilet"><label class="form-check-label" for="adlToilet"><i class="bi bi-bucket"></i> ดูแลการขับถ่าย</label></div></div>
+            <div class="col-6 col-md-4"><div class="form-check"><input class="form-check-input adl" type="checkbox" id="adlMove"><label class="form-check-label" for="adlMove"><i class="bi bi-arrow-repeat"></i> พลิกตะแคงตัว/เปลี่ยนท่า</label></div></div>
+            <div class="col-6 col-md-4"><div class="form-check"><input class="form-check-input adl" type="checkbox" id="adlExercise"><label class="form-check-label" for="adlExercise"><i class="bi bi-activity"></i> กายภาพ/ออกกำลังกาย</label></div></div>
+            <div class="col-6 col-md-4"><div class="form-check"><input class="form-check-input adl" type="checkbox" id="adlEdu"><label class="form-check-label" for="adlEdu"><i class="bi bi-book"></i> ให้สุขศึกษา</label></div></div>
+            <div class="col-6 col-md-4"><div class="form-check"><input class="form-check-input adl" type="checkbox" id="adlMed"><label class="form-check-label" for="adlMed"><i class="bi bi-capsule"></i> ดูแลการใช้ยา</label></div></div>
+            <div class="col-6 col-md-4"><div class="form-check"><input class="form-check-input adl" type="checkbox" id="adlEnv"><label class="form-check-label" for="adlEnv"><i class="bi bi-house"></i> จัดสิ่งแวดล้อม</label></div></div>
+          </div>
+
+          <!-- ปัญหา/การจัดการ -->
+          <div class="section-title">ปัญหา / การจัดการ / ข้อแนะนำ</div>
+          <div class="row g-2">
+            <div class="col-12 col-md-6">
+              <label class="form-label">อาการ / ปัญหาที่พบ</label>
+              <textarea class="form-control" id="symptoms" rows="2" placeholder="เช่น แผลกดทับระดับ 1, ไอมีเสมหะ"></textarea>
+            </div>
+            <div class="col-12 col-md-6">
+              <label class="form-label">การจัดการ / ให้คำแนะนำ</label>
+              <textarea class="form-control" id="management" rows="2" placeholder="เช่น พลิกตัวทุก 2 ชม., แจ้งเจ้าหน้าที่ รพ.สต."></textarea>
+            </div>
+            <div class="col-12 col-md-6">
+              <label class="form-label">การส่งต่อ</label>
+              <select class="form-select" id="referral">
+                <option value="ไม่มี">ไม่มี</option>
+                <option value="รพ.สต.">รพ.สต.</option>
+                <option value="รพ.ชุมชน">รพ.ชุมชน</option>
+                <option value="อื่นๆ">อื่น ๆ</option>
+              </select>
+            </div>
+            <div class="col-12 col-md-6">
+              <label class="form-label">หมายเหตุ</label>
+              <input type="text" class="form-control" id="notes">
+            </div>
+          </div>
+
+          <div class="d-flex gap-2 mt-3 justify-content-end">
+            <button type="button" class="btn btn-secondary" id="btnClearVisit"><i class="bi bi-eraser"></i> ล้างฟอร์ม</button>
+            <button type="submit" class="btn btn-ltc"><i class="bi bi-check2-circle"></i> บันทึกข้อมูล</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- รายการบันทึก -->
+  <div class="page-view hide" id="pageVisitList">
+    <h4 class="page-title"><i class="bi bi-list-check"></i> รายการบันทึกการเยี่ยม</h4>
+    <div class="card card-ltc">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-funnel"></i> ตัวกรอง</span>
+      </div>
+      <div class="card-body">
+        <div class="row g-2 mb-2">
+          <div class="col-6 col-md-3"><label class="form-label">จากวันที่</label><input type="date" class="form-control" id="filterFrom"></div>
+          <div class="col-6 col-md-3"><label class="form-label">ถึงวันที่</label><input type="date" class="form-control" id="filterTo"></div>
+          <div class="col-12 col-md-4"><label class="form-label">ผู้มีภาวะพึ่งพิง</label><select class="form-select" id="filterRecipient"><option value="">ทั้งหมด</option></select></div>
+          <div class="col-12 col-md-2 d-flex align-items-end"><button class="btn btn-blue-ltc w-100" id="btnFilter"><i class="bi bi-search"></i> ค้นหา</button></div>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-striped align-middle">
+            <thead><tr><th>วันที่</th><th>เวลา</th><th>ผู้มีภาวะพึ่งพิง</th><th>CG</th><th>สัญญาณชีพ</th><th>อาการ/ปัญหา</th><th>จัดการ</th></tr></thead>
+            <tbody id="visitListBody"><tr><td colspan="7" class="text-center text-muted">ไม่มีข้อมูล</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ผู้มีภาวะพึ่งพิง -->
+  <div class="page-view hide" id="pageRecipient">
+    <h4 class="page-title"><i class="bi bi-person-heart"></i> ผู้มีภาวะพึ่งพิง</h4>
+    <div class="card card-ltc mb-3">
+      <div class="card-header"><i class="bi bi-person-plus"></i> เพิ่ม / แก้ไขข้อมูล</div>
+      <div class="card-body">
+        <form id="recipientForm">
+          <input type="hidden" id="recipientId">
+          <div class="row g-2">
+            <div class="col-12 col-md-4"><label class="form-label">เลขบัตรประชาชน *</label><input class="form-control" id="rIdCard" required maxlength="13"></div>
+            <div class="col-6 col-md-2"><label class="form-label">คำนำหน้า</label><select class="form-select" id="rTitle"><option>นาย</option><option>นาง</option><option>น.ส.</option><option>ด.ช.</option><option>ด.ญ.</option></select></div>
+            <div class="col-6 col-md-3"><label class="form-label">ชื่อ *</label><input class="form-control" id="rFirst" required></div>
+            <div class="col-12 col-md-3"><label class="form-label">นามสกุล *</label><input class="form-control" id="rLast" required></div>
+            <div class="col-6 col-md-2"><label class="form-label">เพศ</label><select class="form-select" id="rGender"><option>ชาย</option><option>หญิง</option></select></div>
+            <div class="col-6 col-md-2"><label class="form-label">อายุ</label><input type="number" class="form-control" id="rAge"></div>
+            <div class="col-12 col-md-4"><label class="form-label">ที่อยู่ / หมู่ที่</label><input class="form-control" id="rAddress"></div>
+            <div class="col-12 col-md-4"><label class="form-label">เบอร์โทร</label><input class="form-control" id="rPhone"></div>
+            <div class="col-6 col-md-3"><label class="form-label">กลุ่มผู้ป่วย</label>
+              <select class="form-select" id="rGroup">
+                <option value="1">กลุ่ม 1 (เคลื่อนไหวได้บ้าง/ไม่มีปัญหา)</option>
+                <option value="2">กลุ่ม 2 (มีภาวะสมองเสื่อม)</option>
+                <option value="3">กลุ่ม 3 (เคลื่อนไหวไม่ได้/ไม่มีปัญหาฉุกเฉิน)</option>
+                <option value="4">กลุ่ม 4 (เคลื่อนไหวไม่ได้/เจ็บป่วยรุนแรง)</option>
+              </select>
+            </div>
+            <div class="col-6 col-md-2"><label class="form-label">คะแนน ADL</label><input type="number" class="form-control" id="rADL" max="20"></div>
+            <div class="col-12 col-md-4"><label class="form-label">CG ที่รับผิดชอบ</label><select class="form-select" id="rAssignCG"></select></div>
+            <div class="col-12"><label class="form-label">โรคประจำตัว / ภาวะ / แพ้ยา</label><textarea class="form-control" id="rDiseases" rows="2"></textarea></div>
+          </div>
+          <div class="d-flex gap-2 mt-3 justify-content-end">
+            <button type="button" class="btn btn-secondary" id="btnClearRecipient"><i class="bi bi-eraser"></i> ล้าง</button>
+            <button type="submit" class="btn btn-ltc"><i class="bi bi-save"></i> บันทึก</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div class="card card-ltc">
+      <div class="card-header"><i class="bi bi-list-ul"></i> รายการผู้มีภาวะพึ่งพิง</div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead><tr><th>เลขบัตร</th><th>ชื่อ-สกุล</th><th>อายุ</th><th>กลุ่ม</th><th>ADL</th><th>CG ดูแล</th><th>จัดการ</th></tr></thead>
+            <tbody id="recipientBody"><tr><td colspan="7" class="text-center text-muted">ไม่มีข้อมูล</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- จัดการผู้ใช้ (admin only) -->
+  <div class="page-view hide admin-only" id="pageUser">
+    <h4 class="page-title"><i class="bi bi-people"></i> จัดการผู้ใช้งาน</h4>
+    <div class="card card-ltc mb-3">
+      <div class="card-header"><i class="bi bi-person-plus"></i> เพิ่ม / แก้ไขผู้ใช้</div>
+      <div class="card-body">
+        <form id="userForm">
+          <input type="hidden" id="userId">
+          <div class="row g-2">
+            <div class="col-12 col-md-3"><label class="form-label">Username *</label><input class="form-control" id="uUser" required></div>
+            <div class="col-12 col-md-3"><label class="form-label">Password</label><input type="password" class="form-control" id="uPass" placeholder="(ว่างไว้ถ้าไม่เปลี่ยน)"></div>
+            <div class="col-12 col-md-3"><label class="form-label">ชื่อ-สกุล *</label><input class="form-control" id="uName" required></div>
+            <div class="col-6 col-md-3"><label class="form-label">บทบาท</label><select class="form-select" id="uRole">
+              <option value="admin">Admin</option>
+              <option value="cg">CG (ผู้ดูแล)</option>
+              <option value="viewer">Viewer</option>
+            </select></div>
+            <div class="col-6 col-md-3"><label class="form-label">รหัส CG</label><input class="form-control" id="uCGCode"></div>
+            <div class="col-6 col-md-3"><label class="form-label">เบอร์โทร</label><input class="form-control" id="uPhone"></div>
+            <div class="col-6 col-md-3"><label class="form-label">สถานะ</label><select class="form-select" id="uStatus"><option value="active">Active</option><option value="inactive">Inactive</option></select></div>
+          </div>
+          <div class="d-flex gap-2 mt-3 justify-content-end">
+            <button type="button" class="btn btn-secondary" id="btnClearUser"><i class="bi bi-eraser"></i> ล้าง</button>
+            <button type="submit" class="btn btn-ltc"><i class="bi bi-save"></i> บันทึก</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div class="card card-ltc">
+      <div class="card-header"><i class="bi bi-list-ul"></i> รายการผู้ใช้</div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead><tr><th>Username</th><th>ชื่อ-สกุล</th><th>บทบาท</th><th>รหัส CG</th><th>สถานะ</th><th>จัดการ</th></tr></thead>
+            <tbody id="userBody"><tr><td colspan="6" class="text-center text-muted">ไม่มีข้อมูล</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ประวัติการใช้งาน -->
+  <div class="page-view hide admin-only" id="pageLog">
+    <h4 class="page-title"><i class="bi bi-journal-text"></i> ประวัติการใช้งานระบบ (Log)</h4>
+    <div class="card card-ltc">
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-striped align-middle mb-0">
+            <thead><tr><th>เวลา</th><th>ผู้ใช้</th><th>การดำเนินการ</th><th>เป้าหมาย</th><th>รายละเอียด</th></tr></thead>
+            <tbody id="logBody"><tr><td colspan="5" class="text-center text-muted">ไม่มีข้อมูล</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- รายงาน -->
+  <div class="page-view hide" id="pageReport">
+    <h4 class="page-title"><i class="bi bi-graph-up"></i> รายงานการปฏิบัติงาน CG</h4>
+    <div class="card card-ltc mb-3">
+      <div class="card-body">
+        <div class="row g-2">
+          <div class="col-6 col-md-3"><label class="form-label">จากวันที่</label><input type="date" class="form-control" id="repFrom"></div>
+          <div class="col-6 col-md-3"><label class="form-label">ถึงวันที่</label><input type="date" class="form-control" id="repTo"></div>
+          <div class="col-12 col-md-3"><label class="form-label">CG</label><select class="form-select" id="repCG"><option value="">ทั้งหมด</option></select></div>
+          <div class="col-12 col-md-3 d-flex align-items-end">
+            <button class="btn btn-blue-ltc w-100" id="btnRunReport"><i class="bi bi-play"></i> สร้างรายงาน</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card card-ltc">
+      <div class="card-header"><i class="bi bi-table"></i> ผลลัพธ์ <button class="btn btn-sm btn-light float-end" id="btnExportCsv"><i class="bi bi-download"></i> CSV</button></div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead><tr><th>CG</th><th>จำนวนครั้ง</th><th>ชั่วโมงรวม</th><th>ผู้รับบริการ (คน)</th></tr></thead>
+            <tbody id="reportBody"><tr><td colspan="4" class="text-center text-muted">ยังไม่มีรายงาน</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<!-- FOOTER -->
+<footer class="footer-ltc">
+  Copyright © 2025 ระบบการดูแลผู้มีภาวะพึ่งพิง| รพ.สต.บ้านคำใหญ่
+</footer>
+
+<!-- Bootstrap + SweetAlert -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
+
+<script>
+/* ============================================================
+ * LTC CG Web App  —  Frontend Logic
+ * ใช้ JSONP สื่อสารกับ Google Apps Script Web App
+ * ============================================================ */
+
+/* *** แก้ URL นี้เป็น Web App URL ของคุณหลัง Deploy Apps Script *** */
+const GAS_URL = "https://script.google.com/macros/s/AKfycbwkneHRf-1V_ZTtJfwJpClHudyTwKwMgfjjHEeAv-Enf_mbaJ6qDW_XTjK6BDBxUPg5/exec";
+
+let currentUser = null;         // {userId, username, fullName, role, cgCode}
+let cacheRecipients = [];
+let cacheUsers = [];
+let cacheVisits = [];
+
+/* ---------- JSONP helper ---------- */
+function callAPI(action, params={}){
+  return new Promise((resolve, reject)=>{
+    const cb = "jsonpcb_" + Date.now() + "_" + Math.floor(Math.random()*100000);
+    const timeout = setTimeout(()=>{
+      cleanup(); reject(new Error("หมดเวลาเชื่อมต่อเซิร์ฟเวอร์"));
+    }, 30000);
+    function cleanup(){
+      try{ delete window[cb]; }catch(e){}
+      const s = document.getElementById(cb); if(s) s.remove();
+      clearTimeout(timeout);
+    }
+    window[cb] = function(data){ cleanup(); resolve(data); };
+    const q = new URLSearchParams({action, callback:cb, ...params});
+    const s = document.createElement("script");
+    s.id = cb; s.src = GAS_URL + "?" + q.toString();
+    s.onerror = ()=>{ cleanup(); reject(new Error("เชื่อมต่อ Google Apps Script ไม่สำเร็จ")); };
+    document.body.appendChild(s);
+  });
+}
+
+/* ---------- UI helper ---------- */
+const $ = (id)=>document.getElementById(id);
+function showLoading(text="กำลังดำเนินการ..."){
+  Swal.fire({title:text, allowOutsideClick:false, didOpen:()=>Swal.showLoading()});
+}
+function showSuccess(text){ return Swal.fire({icon:"success", title:"สำเร็จ", text, timer:1800, showConfirmButton:false}); }
+function showError(text){ return Swal.fire({icon:"error", title:"เกิดข้อผิดพลาด", text}); }
+
+/* ---------- Page switch ---------- */
+function switchPage(name){
+  document.querySelectorAll(".page-view").forEach(p=>p.classList.add("hide"));
+  const page = $("page" + name.charAt(0).toUpperCase()+name.slice(1));
+  if(page) page.classList.remove("hide");
+  document.querySelectorAll(".menu-link").forEach(l=>{
+    l.classList.toggle("active", l.dataset.page===name);
+  });
+  if(name==="dashboard") loadDashboard();
+  if(name==="visit") openVisitForm();
+  if(name==="visitList") loadVisitList();
+  if(name==="recipient") loadRecipients();
+  if(name==="user") loadUsers();
+  if(name==="log") loadLogs();
+}
+
+/* ---------- Auth ---------- */
+async function doLogin(){
+  const u = $("loginUsername").value.trim();
+  const p = $("loginPassword").value;
+  if(!u||!p){ return showError("กรุณากรอก username และ password"); }
+  showLoading("กำลังตรวจสอบข้อมูลผู้ใช้...");
+  try{
+    const res = await callAPI("login", {username:u, password:p});
+    Swal.close();
+    if(!res.ok){ return showError(res.message||"เข้าสู่ระบบไม่สำเร็จ"); }
+    currentUser = res.user;
+    sessionStorage.setItem("ltc_user", JSON.stringify(currentUser));
+    enterApp();
+  }catch(e){ Swal.close(); showError(e.message); }
+}
+function enterApp(){
+  $("pageLogin").style.display="none";
+  $("mainNav").style.display="flex";
+  $("mainContainer").style.display="block";
+  $("userFullName").textContent = currentUser.fullName;
+  $("userRole").textContent = currentUser.role.toUpperCase();
+  document.querySelectorAll(".admin-only").forEach(e=>{
+    e.style.display = (currentUser.role==="admin") ? "" : "none";
+  });
+  switchPage("dashboard");
+  preloadSelects();
+}
+function doLogout(){
+  Swal.fire({
+    icon:"question", title:"ยืนยันออกจากระบบ?",
+    showCancelButton:true, confirmButtonText:"ออก", cancelButtonText:"ยกเลิก",
+    confirmButtonColor:"#dc3545"
+  }).then(async r=>{
+    if(r.isConfirmed){
+      showLoading("กำลังออกจากระบบ...");
+      await callAPI("logout", {userId: currentUser?.userId || ""});
+      sessionStorage.removeItem("ltc_user");
+      currentUser=null;
+      Swal.close();
+      $("pageLogin").style.display="";
+      $("mainNav").style.display="none";
+      $("mainContainer").style.display="none";
+      $("loginUsername").value=""; $("loginPassword").value="";
+    }
+  });
+}
+
+/* ---------- Preload selects ---------- */
+async function preloadSelects(){
+  try{
+    const [r, u] = await Promise.all([
+      callAPI("listRecipients"),
+      callAPI("listUsers")
+    ]);
+    cacheRecipients = r.data||[];
+    cacheUsers = u.data||[];
+    // select ผู้มีภาวะพึ่งพิง
+    const opts = '<option value="">-- เลือก --</option>' +
+      cacheRecipients.map(x=>`<option value="${x.recipientId}">${x.title||""}${x.firstName} ${x.lastName} (${x.idCard||"-"})</option>`).join("");
+    $("visitRecipient").innerHTML = opts;
+    $("filterRecipient").innerHTML = '<option value="">ทั้งหมด</option>' +
+      cacheRecipients.map(x=>`<option value="${x.recipientId}">${x.firstName} ${x.lastName}</option>`).join("");
+    // select CG
+    const cgs = cacheUsers.filter(x=>x.role==="cg" && x.status==="active");
+    const cgOpts = '<option value="">-- เลือก CG --</option>' + cgs.map(x=>`<option value="${x.cgCode||x.userId}">${x.fullName}</option>`).join("");
+    $("rAssignCG").innerHTML = cgOpts;
+    $("repCG").innerHTML = '<option value="">ทั้งหมด</option>' + cgs.map(x=>`<option value="${x.cgCode||x.userId}">${x.fullName}</option>`).join("");
+  }catch(e){ console.error(e); }
+}
+
+/* ---------- Dashboard ---------- */
+async function loadDashboard(){
+  try{
+    showLoading("กำลังโหลดข้อมูลสรุป...");
+    const res = await callAPI("dashboard");
+    Swal.close();
+    if(res.ok){
+      $("statRecipients").textContent = res.stats.recipients;
+      $("statCGs").textContent = res.stats.cgs;
+      $("statVisits").textContent = res.stats.visits;
+      $("statMonth").textContent = res.stats.thisMonth;
+      const rows = (res.recent||[]).map(v=>`
+        <tr>
+          <td>${v.visitDate||"-"}</td>
+          <td>${v.recipientName||"-"}</td>
+          <td>${v.cgName||"-"}</td>
+          <td>${v.symptoms||"-"}</td>
+        </tr>`).join("");
+      $("recentVisitBody").innerHTML = rows || '<tr><td colspan="4" class="text-center text-muted">ไม่มีข้อมูล</td></tr>';
+    }
+  }catch(e){ Swal.close(); showError(e.message); }
+}
+
+/* ---------- Visit form ---------- */
+function openVisitForm(){
+  $("visitForm").reset();
+  $("visitId").value = "";
+  const now = new Date();
+  $("visitDate").value = now.toISOString().slice(0,10);
+  $("visitTime").value = now.toTimeString().slice(0,5);
+  $("visitCG").value = currentUser.fullName + (currentUser.cgCode?` (${currentUser.cgCode})`:"");
+}
+async function submitVisit(e){
+  e.preventDefault();
+  const data = {
+    visitId: $("visitId").value,
+    visitDate: $("visitDate").value,
+    visitTime: $("visitTime").value,
+    recipientId: $("visitRecipient").value,
+    duration: $("visitDuration").value,
+    cgCode: currentUser.cgCode || currentUser.userId,
+    cgName: currentUser.fullName,
+    bpSys: $("bpSys").value, bpDia: $("bpDia").value,
+    hr: $("hr").value, rr: $("rr").value, bt: $("bt").value,
+    adlBath: $("adlBath").checked, adlDress: $("adlDress").checked, adlFeed: $("adlFeed").checked,
+    adlToilet: $("adlToilet").checked, adlMove: $("adlMove").checked, adlExercise: $("adlExercise").checked,
+    adlEdu: $("adlEdu").checked, adlMed: $("adlMed").checked, adlEnv: $("adlEnv").checked,
+    symptoms: $("symptoms").value, management: $("management").value,
+    referral: $("referral").value, notes: $("notes").value,
+    userId: currentUser.userId
+  };
+  if(!data.recipientId){ return showError("กรุณาเลือกผู้มีภาวะพึ่งพิง"); }
+
+  showLoading("กำลังบันทึกข้อมูล...");
+  try{
+    const res = await callAPI("saveVisit", {payload: JSON.stringify(data)});
+    Swal.close();
+    if(res.ok){
+      await showSuccess("บันทึกข้อมูลเรียบร้อย");
+      openVisitForm();
+    }else showError(res.message);
+  }catch(e){ Swal.close(); showError(e.message); }
+}
+
+/* ---------- Visit List ---------- */
+async function loadVisitList(){
+  try{
+    showLoading("กำลังโหลดรายการบันทึก...");
+    const res = await callAPI("listVisits", {
+      from: $("filterFrom").value, to: $("filterTo").value,
+      recipientId: $("filterRecipient").value,
+      userId: currentUser.userId, role: currentUser.role,
+      cgCode: currentUser.cgCode||currentUser.userId
+    });
+    Swal.close();
+    if(res.ok){
+      cacheVisits = res.data||[];
+      const rows = cacheVisits.map(v=>`
+        <tr>
+          <td>${v.visitDate||"-"}</td>
+          <td>${v.visitTime||"-"}</td>
+          <td>${v.recipientName||"-"}</td>
+          <td>${v.cgName||"-"}</td>
+          <td><small>BP ${v.bpSys||"-"}/${v.bpDia||"-"} HR ${v.hr||"-"} T ${v.bt||"-"}</small></td>
+          <td>${v.symptoms||"-"}</td>
+          <td>${v.management||"-"}</td>
+        </tr>`).join("");
+      $("visitListBody").innerHTML = rows || '<tr><td colspan="7" class="text-center text-muted">ไม่มีข้อมูล</td></tr>';
+    }
+  }catch(e){ Swal.close(); showError(e.message); }
+}
+
+/* ---------- Recipient ---------- */
+async function loadRecipients(){
+  try{
+    showLoading("กำลังโหลดข้อมูล...");
+    const res = await callAPI("listRecipients");
+    Swal.close();
+    if(res.ok){
+      cacheRecipients = res.data||[];
+      const rows = cacheRecipients.map(r=>`
+        <tr>
+          <td>${r.idCard||"-"}</td>
+          <td>${(r.title||"")+" "+(r.firstName||"")+" "+(r.lastName||"")}</td>
+          <td>${r.age||"-"}</td>
+          <td><span class="badge badge-grp-${r.group||1}">กลุ่ม ${r.group||1}</span></td>
+          <td>${r.adlScore||"-"}</td>
+          <td>${r.assignedCGName||"-"}</td>
+          <td>
+            <button class="btn btn-sm btn-outline-primary" onclick='editRecipient(${JSON.stringify(r).replace(/'/g,"&apos;")})'><i class="bi bi-pencil"></i></button>
+            ${currentUser.role==="admin" ? `<button class="btn btn-sm btn-outline-danger" onclick="deleteRecipient('${r.recipientId}')"><i class="bi bi-trash"></i></button>` : ""}
+          </td>
+        </tr>`).join("");
+      $("recipientBody").innerHTML = rows || '<tr><td colspan="7" class="text-center text-muted">ไม่มีข้อมูล</td></tr>';
+      preloadSelects();
+    }
+  }catch(e){ Swal.close(); showError(e.message); }
+}
+function editRecipient(r){
+  $("recipientId").value = r.recipientId||"";
+  $("rIdCard").value = r.idCard||"";
+  $("rTitle").value = r.title||"นาย";
+  $("rFirst").value = r.firstName||"";
+  $("rLast").value = r.lastName||"";
+  $("rGender").value = r.gender||"ชาย";
+  $("rAge").value = r.age||"";
+  $("rAddress").value = r.address||"";
+  $("rPhone").value = r.phone||"";
+  $("rGroup").value = r.group||"1";
+  $("rADL").value = r.adlScore||"";
+  $("rAssignCG").value = r.assignedCG||"";
+  $("rDiseases").value = r.diseases||"";
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+async function submitRecipient(e){
+  e.preventDefault();
+  const data = {
+    recipientId: $("recipientId").value,
+    idCard: $("rIdCard").value, title: $("rTitle").value,
+    firstName: $("rFirst").value, lastName: $("rLast").value,
+    gender: $("rGender").value, age: $("rAge").value,
+    address: $("rAddress").value, phone: $("rPhone").value,
+    group: $("rGroup").value, adlScore: $("rADL").value,
+    assignedCG: $("rAssignCG").value, diseases: $("rDiseases").value,
+    userId: currentUser.userId
+  };
+  showLoading("กำลังบันทึก...");
+  try{
+    const res = await callAPI("saveRecipient", {payload: JSON.stringify(data)});
+    Swal.close();
+    if(res.ok){ await showSuccess("บันทึกสำเร็จ"); $("recipientForm").reset(); $("recipientId").value=""; loadRecipients(); }
+    else showError(res.message);
+  }catch(err){ Swal.close(); showError(err.message); }
+}
+async function deleteRecipient(id){
+  const c = await Swal.fire({icon:"warning",title:"ยืนยันลบ?", showCancelButton:true, confirmButtonText:"ลบ", cancelButtonText:"ยกเลิก", confirmButtonColor:"#dc3545"});
+  if(!c.isConfirmed) return;
+  showLoading("กำลังลบ...");
+  const res = await callAPI("deleteRecipient", {recipientId:id, userId:currentUser.userId});
+  Swal.close();
+  if(res.ok){ showSuccess("ลบเรียบร้อย"); loadRecipients(); } else showError(res.message);
+}
+
+/* ---------- Users ---------- */
+async function loadUsers(){
+  try{
+    showLoading("กำลังโหลดข้อมูลผู้ใช้...");
+    const res = await callAPI("listUsers");
+    Swal.close();
+    if(res.ok){
+      cacheUsers = res.data||[];
+      const rows = cacheUsers.map(u=>`
+        <tr>
+          <td>${u.username}</td>
+          <td>${u.fullName}</td>
+          <td><span class="badge ${u.role==='admin'?'bg-danger':u.role==='cg'?'bg-success':'bg-secondary'}">${u.role}</span></td>
+          <td>${u.cgCode||"-"}</td>
+          <td><span class="badge ${u.status==='active'?'bg-success':'bg-secondary'}">${u.status}</span></td>
+          <td>
+            <button class="btn btn-sm btn-outline-primary" onclick='editUser(${JSON.stringify(u).replace(/'/g,"&apos;")})'><i class="bi bi-pencil"></i></button>
+            <button class="btn btn-sm btn-outline-danger" onclick="deleteUser('${u.userId}')"><i class="bi bi-trash"></i></button>
+          </td>
+        </tr>`).join("");
+      $("userBody").innerHTML = rows || '<tr><td colspan="6" class="text-center text-muted">ไม่มีข้อมูล</td></tr>';
+    }
+  }catch(e){ Swal.close(); showError(e.message); }
+}
+function editUser(u){
+  $("userId").value = u.userId||"";
+  $("uUser").value = u.username||"";
+  $("uPass").value = "";
+  $("uName").value = u.fullName||"";
+  $("uRole").value = u.role||"cg";
+  $("uCGCode").value = u.cgCode||"";
+  $("uPhone").value = u.phone||"";
+  $("uStatus").value = u.status||"active";
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+async function submitUser(e){
+  e.preventDefault();
+  const data = {
+    userId: $("userId").value,
+    username: $("uUser").value, password: $("uPass").value,
+    fullName: $("uName").value, role: $("uRole").value,
+    cgCode: $("uCGCode").value, phone: $("uPhone").value,
+    status: $("uStatus").value,
+    actorId: currentUser.userId
+  };
+  showLoading("กำลังบันทึก...");
+  const res = await callAPI("saveUser", {payload: JSON.stringify(data)});
+  Swal.close();
+  if(res.ok){ await showSuccess("บันทึกสำเร็จ"); $("userForm").reset(); $("userId").value=""; loadUsers(); preloadSelects(); }
+  else showError(res.message);
+}
+async function deleteUser(id){
+  const c = await Swal.fire({icon:"warning",title:"ยืนยันลบผู้ใช้?", showCancelButton:true, confirmButtonText:"ลบ", confirmButtonColor:"#dc3545"});
+  if(!c.isConfirmed) return;
+  showLoading("กำลังลบ...");
+  const res = await callAPI("deleteUser", {userId:id, actorId:currentUser.userId});
+  Swal.close();
+  if(res.ok){ showSuccess("ลบเรียบร้อย"); loadUsers(); } else showError(res.message);
+}
+
+/* ---------- Logs ---------- */
+async function loadLogs(){
+  try{
+    showLoading("กำลังโหลดประวัติ...");
+    const res = await callAPI("listLogs");
+    Swal.close();
+    if(res.ok){
+      const rows = (res.data||[]).map(l=>`
+        <tr>
+          <td><small>${l.timestamp||"-"}</small></td>
+          <td>${l.username||"-"}</td>
+          <td>${l.action||"-"}</td>
+          <td>${l.targetTable||"-"} / ${l.targetId||"-"}</td>
+          <td><small>${l.details||"-"}</small></td>
+        </tr>`).join("");
+      $("logBody").innerHTML = rows || '<tr><td colspan="5" class="text-center text-muted">ไม่มีข้อมูล</td></tr>';
+    }
+  }catch(e){ Swal.close(); showError(e.message); }
+}
+
+/* ---------- Report ---------- */
+async function runReport(){
+  showLoading("กำลังสร้างรายงาน...");
+  try{
+    const res = await callAPI("report", {from:$("repFrom").value, to:$("repTo").value, cgCode:$("repCG").value});
+    Swal.close();
+    if(res.ok){
+      const rows = (res.data||[]).map(r=>`
+        <tr><td>${r.cgName}</td><td>${r.count}</td><td>${r.hours}</td><td>${r.recipientCount}</td></tr>`).join("");
+      $("reportBody").innerHTML = rows || '<tr><td colspan="4" class="text-center text-muted">ไม่มีข้อมูล</td></tr>';
+      window._reportData = res.data||[];
+    }
+  }catch(e){ Swal.close(); showError(e.message); }
+}
+function exportCsv(){
+  if(!window._reportData||!window._reportData.length){ return showError("ไม่มีข้อมูลสำหรับส่งออก"); }
+  let csv = "\uFEFFCG,จำนวนครั้ง,ชั่วโมงรวม,ผู้รับบริการ(คน)\n";
+  window._reportData.forEach(r=> csv += `"${r.cgName}",${r.count},${r.hours},${r.recipientCount}\n`);
+  const blob = new Blob([csv], {type:"text/csv;charset=utf-8;"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "cg_report_"+new Date().toISOString().slice(0,10)+".csv";
+  a.click();
+}
+
+/* ---------- Events ---------- */
+document.addEventListener("DOMContentLoaded", ()=>{
+  // Try resume session
+  const saved = sessionStorage.getItem("ltc_user");
+  if(saved){
+    try{ currentUser = JSON.parse(saved); enterApp(); }catch(e){}
+  }
+  $("btnLogin").addEventListener("click", doLogin);
+  $("loginPassword").addEventListener("keyup", e=>{ if(e.key==="Enter") doLogin(); });
+  $("btnLogout").addEventListener("click", e=>{e.preventDefault();doLogout();});
+  document.querySelectorAll(".menu-link").forEach(a=>{
+    a.addEventListener("click", e=>{ e.preventDefault(); switchPage(a.dataset.page); });
+  });
+  $("visitForm").addEventListener("submit", submitVisit);
+  $("btnClearVisit").addEventListener("click", openVisitForm);
+  $("btnFilter").addEventListener("click", loadVisitList);
+  $("recipientForm").addEventListener("submit", submitRecipient);
+  $("btnClearRecipient").addEventListener("click", ()=>{$("recipientForm").reset();$("recipientId").value="";});
+  $("userForm").addEventListener("submit", submitUser);
+  $("btnClearUser").addEventListener("click", ()=>{$("userForm").reset();$("userId").value="";});
+  $("btnRunReport").addEventListener("click", runReport);
+  $("btnExportCsv").addEventListener("click", exportCsv);
+});
+</script>
+</body>
+</html>
