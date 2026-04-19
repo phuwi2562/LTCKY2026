@@ -114,6 +114,38 @@ body{
   .page-title{font-size:1.15rem;}
 }
 .hide{display:none !important;}
+
+/* ========== รายงานพิมพ์ (Case Report) ========== */
+.print-area{
+  background:#fff; color:#000; padding:24px 28px;
+  max-width:850px; margin:0 auto;
+  font-family:'Sarabun','Prompt',sans-serif; font-size:14px; line-height:1.45;
+}
+.print-area h5.center{text-align:center; margin:2px 0; font-weight:700;}
+.print-area .report-head{text-align:center; margin-bottom:10px;}
+.print-area .field-line{
+  border-bottom:1px dotted #555; display:inline-block; min-width:180px; padding:0 4px;
+}
+.print-area table.report-tbl{width:100%; border-collapse:collapse; margin-top:8px;}
+.print-area table.report-tbl th,
+.print-area table.report-tbl td{border:1px solid #000; padding:4px 6px; vertical-align:top;}
+.print-area table.report-tbl th{background:#f1f5f9; text-align:center; font-weight:600;}
+.print-area .chk{display:inline-block; width:14px; height:14px; border:1px solid #000; margin-right:4px; vertical-align:middle; text-align:center; line-height:12px; font-size:12px;}
+.print-area .chk.on::before{content:"\2714";}
+.print-area .item-row{margin:2px 0;}
+.print-area .sig-block{display:flex; justify-content:space-around; margin-top:40px; text-align:center;}
+.print-area .sig-block .sig{min-width:40%;}
+
+@media print{
+  body > *:not(#printModal){display:none !important;}
+  #printModal, #printModal *{visibility:visible !important;}
+  #printModal{position:static !important; display:block !important; background:#fff !important;}
+  #printModal .modal-dialog{max-width:100% !important; margin:0 !important;}
+  #printModal .modal-content{border:none !important; box-shadow:none !important;}
+  #printModal .modal-header, #printModal .modal-footer{display:none !important;}
+  .print-area{max-width:100% !important; padding:8mm 10mm !important;}
+  @page{size:A4; margin:10mm;}
+}
 </style>
 </head>
 <body>
@@ -225,86 +257,184 @@ body{
 
   <!-- บันทึกเยี่ยม -->
   <div class="page-view hide" id="pageVisit">
-    <h4 class="page-title"><i class="bi bi-clipboard2-pulse"></i> บันทึกการเยี่ยม / ดูแลผู้มีภาวะพึ่งพิง</h4>
+    <h4 class="page-title"><i class="bi bi-clipboard2-pulse"></i> บันทึกการปฏิบัติงานของผู้ดูแลผู้สูงอายุ (Care giver)</h4>
     <div class="card card-ltc">
-      <div class="card-header"><i class="bi bi-journal-plus"></i> แบบบันทึกการปฏิบัติงาน CG</div>
+      <div class="card-header"><i class="bi bi-journal-plus"></i> แบบบันทึก — ศูนย์ฟื้นฟูสมรรถภาพฯ เทศบาลตำบลคำใหญ่ อำเภอห้วยเม็ก จังหวัดกาฬสินธุ์</div>
       <div class="card-body">
         <form id="visitForm">
           <input type="hidden" id="visitId">
-          <!-- ข้อมูลการเยี่ยม -->
+          <!-- ข้อมูลหัวเรื่อง -->
           <div class="section-title">ข้อมูลการเยี่ยม</div>
           <div class="row g-2">
-            <div class="col-6 col-md-3">
+            <div class="col-12 col-md-5">
+              <label class="form-label">ชื่อ-สกุล (ผู้รับบริการ) *</label>
+              <select class="form-select" id="visitRecipient" required></select>
+            </div>
+            <div class="col-6 col-md-2">
               <label class="form-label">วันที่เยี่ยม *</label>
               <input type="date" class="form-control" id="visitDate" required>
             </div>
-            <div class="col-6 col-md-3">
-              <label class="form-label">เวลาเยี่ยม *</label>
+            <div class="col-6 col-md-2">
+              <label class="form-label">เวลาเริ่ม *</label>
               <input type="time" class="form-control" id="visitTime" required>
             </div>
-            <div class="col-12 col-md-6">
-              <label class="form-label">ผู้มีภาวะพึ่งพิง *</label>
-              <select class="form-select" id="visitRecipient" required></select>
+            <div class="col-6 col-md-2">
+              <label class="form-label">ถึงเวลา</label>
+              <input type="time" class="form-control" id="visitTimeEnd">
             </div>
-            <div class="col-6 col-md-3">
-              <label class="form-label">ระยะเวลา (ชม.)</label>
+            <div class="col-6 col-md-1">
+              <label class="form-label">ชม.</label>
               <input type="number" step="0.5" class="form-control" id="visitDuration" value="1">
             </div>
-            <div class="col-12 col-md-9">
-              <label class="form-label">ผู้บันทึก (CG)</label>
+            <div class="col-12">
+              <label class="form-label">ผู้บันทึก (Care giver)</label>
               <input type="text" class="form-control" id="visitCG" readonly>
             </div>
           </div>
 
-          <!-- สัญญาณชีพ -->
-          <div class="section-title">สัญญาณชีพ (Vital Signs)</div>
-          <div class="row g-2">
-            <div class="col-6 col-md-3">
-              <label class="form-label">ความดัน (SYS)</label>
-              <input type="number" class="form-control" id="bpSys" placeholder="120">
-            </div>
-            <div class="col-6 col-md-3">
-              <label class="form-label">ความดัน (DIA)</label>
-              <input type="number" class="form-control" id="bpDia" placeholder="80">
-            </div>
-            <div class="col-6 col-md-2">
-              <label class="form-label">ชีพจร (HR)</label>
-              <input type="number" class="form-control" id="hr" placeholder="72">
-            </div>
-            <div class="col-6 col-md-2">
-              <label class="form-label">หายใจ (RR)</label>
-              <input type="number" class="form-control" id="rr" placeholder="20">
-            </div>
-            <div class="col-6 col-md-2">
-              <label class="form-label">อุณหภูมิ (°C)</label>
-              <input type="number" step="0.1" class="form-control" id="bt" placeholder="36.5">
-            </div>
+          <!-- ตารางกิจกรรม -->
+          <div class="section-title">รายละเอียดกิจกรรมและการประเมินผลการดูแล</div>
+          <div class="table-responsive">
+            <table class="table table-bordered align-middle form-activity">
+              <thead class="table-light">
+                <tr><th style="width:22%;">กิจกรรม</th><th>รายละเอียดกิจกรรมการดูแล</th><th style="width:22%;">ประเมินผลการดูแล</th></tr>
+              </thead>
+              <tbody>
+                <!-- 1. กิจกรรมกายภาพบำบัด -->
+                <tr>
+                  <td class="fw-semibold bg-light">1. กิจกรรมกายภาพบำบัด</td>
+                  <td>
+                    <div class="form-check"><input class="form-check-input" type="checkbox" id="a1_1"><label class="form-check-label" for="a1_1">การเคลื่อนไหวข้อแขน ขา โดย care giver</label></div>
+                    <div class="form-check"><input class="form-check-input" type="checkbox" id="a1_2"><label class="form-check-label" for="a1_2">สอนให้ผู้ป่วยเคลื่อนไหวข้อแขน เข่า ได้ด้วยตนเอง</label></div>
+                    <div class="form-check"><input class="form-check-input" type="checkbox" id="a1_3"><label class="form-check-label" for="a1_3">ฝึกนั่ง</label></div>
+                    <div class="form-check"><input class="form-check-input" type="checkbox" id="a1_4"><label class="form-check-label" for="a1_4">ฝึกยืน</label></div>
+                    <div class="form-check"><input class="form-check-input" type="checkbox" id="a1_5"><label class="form-check-label" for="a1_5">นวดแผนไทย/เคลื่อนไหวข้อแขน เข่า</label></div>
+                    <div class="form-check"><input class="form-check-input" type="checkbox" id="a1_6"><label class="form-check-label" for="a1_6">ประคบสมุนไพร</label></div>
+                  </td>
+                  <td><textarea class="form-control form-control-sm" id="eval1" rows="3" placeholder="บันทึกผล"></textarea></td>
+                </tr>
+                <!-- 2. การรับประทานอาหาร -->
+                <tr>
+                  <td class="fw-semibold bg-light">2. การรับประทานอาหาร</td>
+                  <td>
+                    <div class="form-check"><input class="form-check-input" type="checkbox" id="a2_1"><label class="form-check-label" for="a2_1">ดูแลการตักอาหารเข้าปากหรือการดื่มน้ำ</label></div>
+                    <div class="form-check"><input class="form-check-input" type="checkbox" id="a2_2"><label class="form-check-label" for="a2_2">ดูแลการรับประทานยาตามเวลา</label></div>
+                    <div class="form-check"><input class="form-check-input" type="checkbox" id="a2_3"><label class="form-check-label" for="a2_3">ดูแลให้อาหารทางสายยาง</label></div>
+                  </td>
+                  <td><textarea class="form-control form-control-sm" id="eval2" rows="2"></textarea></td>
+                </tr>
+                <!-- 3. การแต่งตัว -->
+                <tr>
+                  <td class="fw-semibold bg-light">3. การแต่งตัว</td>
+                  <td>
+                    <div class="form-check"><input class="form-check-input" type="checkbox" id="a3_1"><label class="form-check-label" for="a3_1">ช่วยดูแลการสวมใส่เสื้อผ้า</label></div>
+                  </td>
+                  <td><textarea class="form-control form-control-sm" id="eval3" rows="1"></textarea></td>
+                </tr>
+                <!-- 4. การทำความสะอาดร่างกายและช่องปาก -->
+                <tr>
+                  <td class="fw-semibold bg-light">4. การทำความสะอาดร่างกายและช่องปาก</td>
+                  <td>
+                    <div class="form-check"><input class="form-check-input" type="checkbox" id="a4_1"><label class="form-check-label" for="a4_1">การอาบน้ำ ล้างหน้า หวีผม</label></div>
+                    <div class="form-check"><input class="form-check-input" type="checkbox" id="a4_2"><label class="form-check-label" for="a4_2">การแปรงฟัน ทำความสะอาดช่องปาก</label></div>
+                    <div class="form-check"><input class="form-check-input" type="checkbox" id="a4_3"><label class="form-check-label" for="a4_3">การเช็ดตัวบนเตียง</label></div>
+                  </td>
+                  <td><textarea class="form-control form-control-sm" id="eval4" rows="2"></textarea></td>
+                </tr>
+                <!-- 5. การขับถ่าย -->
+                <tr>
+                  <td class="fw-semibold bg-light">5. การขับถ่าย</td>
+                  <td>
+                    <div class="form-check"><input class="form-check-input" type="checkbox" id="a5_1"><label class="form-check-label" for="a5_1">ดูแลการเข้าส้วม/ช่วยทำความสะอาดหลังขับถ่าย</label></div>
+                    <div class="form-check"><input class="form-check-input" type="checkbox" id="a5_2"><label class="form-check-label" for="a5_2">ทำความสะอาดหลังการขับถ่ายบนเตียง</label></div>
+                    <div class="form-check"><input class="form-check-input" type="checkbox" id="a5_3"><label class="form-check-label" for="a5_3">เปลี่ยนผ้าอ้อม/แพมเพิส</label></div>
+                    <div class="form-check"><input class="form-check-input" type="checkbox" id="a5_4"><label class="form-check-label" for="a5_4">เปลี่ยน condom</label></div>
+                    <div class="form-check"><input class="form-check-input" type="checkbox" id="a5_5"><label class="form-check-label" for="a5_5">เปลี่ยนถุงปัสสาวะ</label></div>
+                  </td>
+                  <td><textarea class="form-control form-control-sm" id="eval5" rows="3"></textarea></td>
+                </tr>
+                <!-- 6. การเคลื่อนไหวร่างกาย -->
+                <tr>
+                  <td class="fw-semibold bg-light">6. การเคลื่อนไหวร่างกาย</td>
+                  <td>
+                    <div class="form-check"><input class="form-check-input" type="checkbox" id="a6_1"><label class="form-check-label" for="a6_1">ช่วยพยุงลุกนั่งบนเตียง</label></div>
+                    <div class="form-check"><input class="form-check-input" type="checkbox" id="a6_2"><label class="form-check-label" for="a6_2">จัดให้ลุกนั่ง ขึ้น ลง รถเข็น</label></div>
+                    <div class="form-check"><input class="form-check-input" type="checkbox" id="a6_3"><label class="form-check-label" for="a6_3">พลิกตะแคงตัวทุก 2 ชั่วโมง</label></div>
+                  </td>
+                  <td><textarea class="form-control form-control-sm" id="eval6" rows="2"></textarea></td>
+                </tr>
+                <!-- 7. การตรวจตามแพทย์นัด -->
+                <tr>
+                  <td class="fw-semibold bg-light">7. การตรวจตามแพทย์นัด</td>
+                  <td>
+                    <div class="form-check"><input class="form-check-input" type="checkbox" id="a7_1"><label class="form-check-label" for="a7_1">ดูแลพาไปตรวจตามแพทย์นัด</label></div>
+                    <div class="form-check"><input class="form-check-input" type="checkbox" id="a7_2"><label class="form-check-label" for="a7_2">ประสานรถจากศูนย์รับ-ส่งผู้ป่วย</label></div>
+                  </td>
+                  <td><textarea class="form-control form-control-sm" id="eval7" rows="2"></textarea></td>
+                </tr>
+                <!-- 8. การดูแลด้านจิตใจ -->
+                <tr>
+                  <td class="fw-semibold bg-light">8. การดูแลด้านจิตใจ</td>
+                  <td>
+                    <div class="form-check"><input class="form-check-input" type="checkbox" id="a8_1"><label class="form-check-label" for="a8_1">พูดคุยให้กำลังใจ</label></div>
+                    <div class="form-check"><input class="form-check-input" type="checkbox" id="a8_2"><label class="form-check-label" for="a8_2">ชวนคุยเรื่องในอดีตที่มีความสุข</label></div>
+                  </td>
+                  <td><textarea class="form-control form-control-sm" id="eval8" rows="2"></textarea></td>
+                </tr>
+                <!-- 9. การดูแลสภาพแวดล้อม -->
+                <tr>
+                  <td class="fw-semibold bg-light">9. การดูแลสภาพแวดล้อม</td>
+                  <td>
+                    <div class="form-check"><input class="form-check-input" type="checkbox" id="a9_1"><label class="form-check-label" for="a9_1">ดูแลความสะอาดสภาพแวดล้อมรอบเตียง</label></div>
+                    <div class="form-check"><input class="form-check-input" type="checkbox" id="a9_2"><label class="form-check-label" for="a9_2">ดูแลความสะอาดสภาพแวดล้อมรอบๆบริเวณบ้าน</label></div>
+                  </td>
+                  <td><textarea class="form-control form-control-sm" id="eval9" rows="2"></textarea></td>
+                </tr>
+                <!-- 10. อื่นๆ -->
+                <tr>
+                  <td class="fw-semibold bg-light">10. อื่น ๆ</td>
+                  <td>
+                    <div class="form-check"><input class="form-check-input" type="checkbox" id="a10_1"><label class="form-check-label" for="a10_1">ทำแผล</label></div>
+                    <div class="form-check"><input class="form-check-input" type="checkbox" id="a10_2"><label class="form-check-label" for="a10_2">ตัดเล็บ สระผม</label></div>
+                    <div class="form-check"><input class="form-check-input" type="checkbox" id="a10_3"><label class="form-check-label" for="a10_3">วัดความดันโลหิต</label>
+                      <div class="d-inline-flex align-items-center gap-1 ms-2">
+                        <input type="number" class="form-control form-control-sm" style="width:70px" id="bpSys" placeholder="SYS">
+                        <span>/</span>
+                        <input type="number" class="form-control form-control-sm" style="width:70px" id="bpDia" placeholder="DIA">
+                        <span class="small text-muted">mmHg</span>
+                      </div>
+                    </div>
+                    <div class="form-check"><input class="form-check-input" type="checkbox" id="a10_4"><label class="form-check-label" for="a10_4">ประสาน/จัดหาวัสดุการแพทย์</label>
+                      <input type="text" class="form-control form-control-sm mt-1" id="a10_4_text" placeholder="ระบุรายการ">
+                    </div>
+                    <div class="form-check"><input class="form-check-input" type="checkbox" id="a10_5"><label class="form-check-label" for="a10_5">แนะนำการทำบัตรสงเคราะห์ผู้สูงอายุ</label></div>
+                    <div class="form-check"><input class="form-check-input" type="checkbox" id="a10_6"><label class="form-check-label" for="a10_6">แนะนำการทำบัตรสงเคราะห์ผู้พิการ</label></div>
+                    <div class="form-check"><input class="form-check-input" type="checkbox" id="a10_7"><label class="form-check-label" for="a10_7">ให้คำแนะนำแก่ผู้ดูแล/ญาติ</label>
+                      <input type="text" class="form-control form-control-sm mt-1" id="a10_7_text" placeholder="เรื่อง...">
+                    </div>
+                    <div class="form-check"><input class="form-check-input" type="checkbox" id="a10_8"><label class="form-check-label" for="a10_8">ประสานการช่วยเหลือที่จำเป็น</label>
+                      <input type="text" class="form-control form-control-sm mt-1" id="a10_8_text" placeholder="ระบุ...">
+                    </div>
+                    <div><label class="form-label small mb-0 mt-1">อื่น ๆ (ระบุ)</label>
+                      <input type="text" class="form-control form-control-sm" id="a10_9_text">
+                    </div>
+                  </td>
+                  <td><textarea class="form-control form-control-sm" id="eval10" rows="6"></textarea></td>
+                </tr>
+              </tbody>
+            </table>
           </div>
 
-          <!-- กิจกรรม ADL -->
-          <div class="section-title">กิจกรรมการดูแล (ADL / IADL)</div>
-          <div class="row g-2">
-            <div class="col-6 col-md-4"><div class="form-check"><input class="form-check-input adl" type="checkbox" id="adlBath"><label class="form-check-label" for="adlBath"><i class="bi bi-droplet"></i> ทำความสะอาดร่างกาย/อาบน้ำ</label></div></div>
-            <div class="col-6 col-md-4"><div class="form-check"><input class="form-check-input adl" type="checkbox" id="adlDress"><label class="form-check-label" for="adlDress"><i class="bi bi-person-bounding-box"></i> แต่งกาย</label></div></div>
-            <div class="col-6 col-md-4"><div class="form-check"><input class="form-check-input adl" type="checkbox" id="adlFeed"><label class="form-check-label" for="adlFeed"><i class="bi bi-cup-hot"></i> ป้อนอาหาร/เตรียมอาหาร</label></div></div>
-            <div class="col-6 col-md-4"><div class="form-check"><input class="form-check-input adl" type="checkbox" id="adlToilet"><label class="form-check-label" for="adlToilet"><i class="bi bi-bucket"></i> ดูแลการขับถ่าย</label></div></div>
-            <div class="col-6 col-md-4"><div class="form-check"><input class="form-check-input adl" type="checkbox" id="adlMove"><label class="form-check-label" for="adlMove"><i class="bi bi-arrow-repeat"></i> พลิกตะแคงตัว/เปลี่ยนท่า</label></div></div>
-            <div class="col-6 col-md-4"><div class="form-check"><input class="form-check-input adl" type="checkbox" id="adlExercise"><label class="form-check-label" for="adlExercise"><i class="bi bi-activity"></i> กายภาพ/ออกกำลังกาย</label></div></div>
-            <div class="col-6 col-md-4"><div class="form-check"><input class="form-check-input adl" type="checkbox" id="adlEdu"><label class="form-check-label" for="adlEdu"><i class="bi bi-book"></i> ให้สุขศึกษา</label></div></div>
-            <div class="col-6 col-md-4"><div class="form-check"><input class="form-check-input adl" type="checkbox" id="adlMed"><label class="form-check-label" for="adlMed"><i class="bi bi-capsule"></i> ดูแลการใช้ยา</label></div></div>
-            <div class="col-6 col-md-4"><div class="form-check"><input class="form-check-input adl" type="checkbox" id="adlEnv"><label class="form-check-label" for="adlEnv"><i class="bi bi-house"></i> จัดสิ่งแวดล้อม</label></div></div>
-          </div>
-
-          <!-- ปัญหา/การจัดการ -->
-          <div class="section-title">ปัญหา / การจัดการ / ข้อแนะนำ</div>
+          <!-- ปัญหา/การจัดการ (เพิ่มเติม) -->
+          <div class="section-title">ข้อมูลเพิ่มเติม (ไม่บังคับ)</div>
           <div class="row g-2">
             <div class="col-12 col-md-6">
               <label class="form-label">อาการ / ปัญหาที่พบ</label>
-              <textarea class="form-control" id="symptoms" rows="2" placeholder="เช่น แผลกดทับระดับ 1, ไอมีเสมหะ"></textarea>
+              <textarea class="form-control" id="symptoms" rows="2"></textarea>
             </div>
             <div class="col-12 col-md-6">
-              <label class="form-label">การจัดการ / ให้คำแนะนำ</label>
-              <textarea class="form-control" id="management" rows="2" placeholder="เช่น พลิกตัวทุก 2 ชม., แจ้งเจ้าหน้าที่ รพ.สต."></textarea>
+              <label class="form-label">การจัดการ / การส่งต่อ</label>
+              <textarea class="form-control" id="management" rows="2"></textarea>
             </div>
             <div class="col-12 col-md-6">
               <label class="form-label">การส่งต่อ</label>
@@ -321,7 +451,7 @@ body{
             </div>
           </div>
 
-          <div class="d-flex gap-2 mt-3 justify-content-end">
+          <div class="d-flex gap-2 mt-3 justify-content-end flex-wrap">
             <button type="button" class="btn btn-secondary" id="btnClearVisit"><i class="bi bi-eraser"></i> ล้างฟอร์ม</button>
             <button type="submit" class="btn btn-ltc"><i class="bi bi-check2-circle"></i> บันทึกข้อมูล</button>
           </div>
@@ -346,7 +476,7 @@ body{
         </div>
         <div class="table-responsive">
           <table class="table table-striped align-middle">
-            <thead><tr><th>วันที่</th><th>เวลา</th><th>ผู้มีภาวะพึ่งพิง</th><th>CG</th><th>สัญญาณชีพ</th><th>อาการ/ปัญหา</th><th>จัดการ</th></tr></thead>
+            <thead><tr><th>วันที่</th><th>เวลา</th><th>ผู้มีภาวะพึ่งพิง</th><th>CG</th><th>BP</th><th>อาการ/ปัญหา</th><th class="text-center">รายงาน</th></tr></thead>
             <tbody id="visitListBody"><tr><td colspan="7" class="text-center text-muted">ไม่มีข้อมูล</td></tr></tbody>
           </table>
         </div>
@@ -488,6 +618,27 @@ body{
   </div>
 
 </div><!-- /container -->
+
+<!-- ========== MODAL: รายงานราย Case ========== -->
+<div class="modal fade" id="printModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-printer"></i> รายงานการปฏิบัติงาน Care giver (ราย Case)</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-0">
+        <div class="print-area" id="printArea">
+          <!-- จะถูก render โดย JS -->
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-bs-dismiss="modal"><i class="bi bi-x"></i> ปิด</button>
+        <button class="btn btn-blue-ltc" id="btnPrintReport"><i class="bi bi-printer"></i> พิมพ์ / บันทึก PDF</button>
+      </div>
+    </div>
+  </div>
+</div>
 
 <!-- FOOTER -->
 <footer class="footer-ltc">
@@ -659,25 +810,38 @@ function openVisitForm(){
   $("visitTime").value = now.toTimeString().slice(0,5);
   $("visitCG").value = currentUser.fullName + (currentUser.cgCode?` (${currentUser.cgCode})`:"");
 }
+const ACTIVITY_IDS = [
+  "a1_1","a1_2","a1_3","a1_4","a1_5","a1_6",
+  "a2_1","a2_2","a2_3","a3_1",
+  "a4_1","a4_2","a4_3",
+  "a5_1","a5_2","a5_3","a5_4","a5_5",
+  "a6_1","a6_2","a6_3","a7_1","a7_2",
+  "a8_1","a8_2","a9_1","a9_2",
+  "a10_1","a10_2","a10_3","a10_4","a10_5","a10_6","a10_7","a10_8"
+];
+const EVAL_IDS = ["eval1","eval2","eval3","eval4","eval5","eval6","eval7","eval8","eval9","eval10"];
+const EXTRA_TEXT_IDS = ["a10_4_text","a10_7_text","a10_8_text","a10_9_text"];
+
 async function submitVisit(e){
   e.preventDefault();
   const data = {
     visitId: $("visitId").value,
     visitDate: $("visitDate").value,
     visitTime: $("visitTime").value,
+    visitTimeEnd: $("visitTimeEnd").value,
     recipientId: $("visitRecipient").value,
     duration: $("visitDuration").value,
     cgCode: currentUser.cgCode || currentUser.userId,
     cgName: currentUser.fullName,
     bpSys: $("bpSys").value, bpDia: $("bpDia").value,
-    hr: $("hr").value, rr: $("rr").value, bt: $("bt").value,
-    adlBath: $("adlBath").checked, adlDress: $("adlDress").checked, adlFeed: $("adlFeed").checked,
-    adlToilet: $("adlToilet").checked, adlMove: $("adlMove").checked, adlExercise: $("adlExercise").checked,
-    adlEdu: $("adlEdu").checked, adlMed: $("adlMed").checked, adlEnv: $("adlEnv").checked,
     symptoms: $("symptoms").value, management: $("management").value,
     referral: $("referral").value, notes: $("notes").value,
     userId: currentUser.userId
   };
+  ACTIVITY_IDS.forEach(id => data[id] = $(id).checked);
+  EVAL_IDS.forEach(id => data[id] = $(id).value);
+  EXTRA_TEXT_IDS.forEach(id => data[id] = $(id).value);
+
   if(!data.recipientId){ return showError("กรุณาเลือกผู้มีภาวะพึ่งพิง"); }
 
   showLoading("กำลังบันทึกข้อมูล...");
@@ -706,13 +870,17 @@ async function loadVisitList(){
       cacheVisits = res.data||[];
       const rows = cacheVisits.map(v=>`
         <tr>
-          <td>${v.visitDate||"-"}</td>
-          <td>${v.visitTime||"-"}</td>
+          <td>${fmtDate(v.visitDate)}</td>
+          <td>${v.visitTime||"-"}${v.visitTimeEnd?("-"+v.visitTimeEnd):""}</td>
           <td>${v.recipientName||"-"}</td>
           <td>${v.cgName||"-"}</td>
-          <td><small>BP ${v.bpSys||"-"}/${v.bpDia||"-"} HR ${v.hr||"-"} T ${v.bt||"-"}</small></td>
-          <td>${v.symptoms||"-"}</td>
-          <td>${v.management||"-"}</td>
+          <td><small>${v.bpSys||"-"}/${v.bpDia||"-"}</small></td>
+          <td><small>${v.symptoms||"-"}</small></td>
+          <td class="text-center">
+            <button class="btn btn-sm btn-blue-ltc" onclick="openCaseReport('${v.visitId}')" title="ดู/พิมพ์รายงาน">
+              <i class="bi bi-file-earmark-text"></i> พิมพ์
+            </button>
+          </td>
         </tr>`).join("");
       $("visitListBody").innerHTML = rows || '<tr><td colspan="7" class="text-center text-muted">ไม่มีข้อมูล</td></tr>';
     }
@@ -895,6 +1063,192 @@ function exportCsv(){
   a.click();
 }
 
+/* ---------- Case Report (พิมพ์รายงานตามฟอร์มจริง) ---------- */
+const ACT_GROUPS = [
+  { title:"1. กิจกรรมกายภาพบำบัด", eval:"eval1", items:[
+    {id:"a1_1", text:"การเคลื่อนไหวข้อแขน ขา โดย care giver"},
+    {id:"a1_2", text:"สอนให้ผู้ป่วยเคลื่อนไหวข้อแขน เข่า ได้ด้วยตนเอง"},
+    {id:"a1_3", text:"ฝึกนั่ง"},
+    {id:"a1_4", text:"ฝึกยืน"},
+    {id:"a1_5", text:"นวดแผนไทย/เคลื่อนไหวข้อแขน เข่า"},
+    {id:"a1_6", text:"ประคบสมุนไพร"},
+  ]},
+  { title:"2. การรับประทานอาหาร", eval:"eval2", items:[
+    {id:"a2_1", text:"ดูแลการตักอาหารเข้าปากหรือการดื่มน้ำ"},
+    {id:"a2_2", text:"ดูแลการรับประทานยาตามเวลา"},
+    {id:"a2_3", text:"ดูแลให้อาหารทางสายยาง"},
+  ]},
+  { title:"3. การแต่งตัว", eval:"eval3", items:[
+    {id:"a3_1", text:"ช่วยดูแลการสวมใส่เสื้อผ้า"},
+  ]},
+  { title:"4. การทำความสะอาดร่างกายและช่องปาก", eval:"eval4", items:[
+    {id:"a4_1", text:"การอาบน้ำ ล้างหน้า หวีผม"},
+    {id:"a4_2", text:"การแปรงฟัน ทำความสะอาดช่องปาก"},
+    {id:"a4_3", text:"การเช็ดตัวบนเตียง"},
+  ]},
+  { title:"5. การขับถ่าย", eval:"eval5", items:[
+    {id:"a5_1", text:"ดูแลการเข้าส้วม/ช่วยทำความสะอาดหลังขับถ่าย"},
+    {id:"a5_2", text:"ทำความสะอาดหลังการขับถ่ายบนเตียง"},
+    {id:"a5_3", text:"เปลี่ยนผ้าอ้อม/แพมเพิส"},
+    {id:"a5_4", text:"เปลี่ยน condom"},
+    {id:"a5_5", text:"เปลี่ยนถุงปัสสาวะ"},
+  ]},
+  { title:"6. การเคลื่อนไหวร่างกาย", eval:"eval6", items:[
+    {id:"a6_1", text:"ช่วยพยุงลุกนั่งบนเตียง"},
+    {id:"a6_2", text:"จัดให้ลุกนั่ง ขึ้น ลง รถเข็น"},
+    {id:"a6_3", text:"พลิกตะแคงตัวทุก 2 ชั่วโมง"},
+  ]},
+  { title:"7. การตรวจตามแพทย์นัด", eval:"eval7", items:[
+    {id:"a7_1", text:"ดูแลพาไปตรวจตามแพทย์นัด"},
+    {id:"a7_2", text:"ประสานรถจากศูนย์รับ-ส่งผู้ป่วย"},
+  ]},
+  { title:"8. การดูแลด้านจิตใจ", eval:"eval8", items:[
+    {id:"a8_1", text:"พูดคุยให้กำลังใจ"},
+    {id:"a8_2", text:"ชวนคุยเรื่องในอดีตที่มีความสุข"},
+  ]},
+  { title:"9. การดูแลสภาพแวดล้อม", eval:"eval9", items:[
+    {id:"a9_1", text:"ดูแลความสะอาดสภาพแวดล้อมรอบเตียง"},
+    {id:"a9_2", text:"ดูแลความสะอาดสภาพแวดล้อมรอบๆบริเวณบ้าน"},
+  ]},
+];
+
+/* แสดง/ซ่อนเครื่องหมายถูกตามค่าใน visit */
+function chk(v){
+  const on = (v===true || v==="TRUE" || v==="true" || v===1 || v==="1");
+  return `<span class="chk${on?' on':''}"></span>`;
+}
+function fmtDate(d){
+  if(!d) return "-";
+  try{
+    const dt = new Date(d);
+    if(isNaN(dt.getTime())) return String(d);
+    const day = String(dt.getDate()).padStart(2,"0");
+    const mon = String(dt.getMonth()+1).padStart(2,"0");
+    const yr  = dt.getFullYear() + 543;
+    return `${day}/${mon}/${yr}`;
+  }catch(e){ return String(d); }
+}
+
+/* แยกวันที่ไทยเป็น วัน/เดือน/พ.ศ. */
+function splitThaiDate(d){
+  if(!d) return {day:"...", month:"....................", year:"....."};
+  const dt = new Date(d);
+  if(isNaN(dt.getTime())) return {day:"...", month:"....................", year:"....."};
+  const monthsTH = ["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
+  return {
+    day: String(dt.getDate()),
+    month: monthsTH[dt.getMonth()],
+    year: String((dt.getFullYear()+543))
+  };
+}
+
+async function openCaseReport(visitId){
+  showLoading("กำลังเรียกข้อมูล...");
+  try{
+    const res = await callAPI("getVisit", {visitId});
+    Swal.close();
+    if(!res.ok){ return showError(res.message); }
+    renderCaseReport(res.visit, res.recipient, res.cg);
+    const modal = new bootstrap.Modal($("printModal"));
+    modal.show();
+  }catch(e){ Swal.close(); showError(e.message); }
+}
+
+function renderCaseReport(v, r, cg){
+  const date = splitThaiDate(v.visitDate);
+  const patName = [(r.title||""), (r.firstName||""), (r.lastName||"")].join(" ").trim() || "-";
+
+  // render 9 หมวดแรก (ตารางหลัก)
+  let rowsHtml = ACT_GROUPS.map(g=>{
+    const items = g.items.map(it=>`
+      <div class="item-row">${chk(v[it.id])} ${it.text}</div>
+    `).join("");
+    return `<tr>
+      <td class="fw-semibold">${g.title}</td>
+      <td>${items}</td>
+      <td>${escapeHtml(v[g.eval]||"")}</td>
+    </tr>`;
+  }).join("");
+
+  // หมวดที่ 10 อื่น ๆ (มีช่องข้อความเสริม)
+  const bpText = (v.bpSys||v.bpDia) ? `${v.bpSys||"......."} / ${v.bpDia||"......."} มิลลิเมตรปรอท` : "................/................มิลลิเมตรปรอท";
+  const other10 = `
+    <div class="item-row">${chk(v.a10_1)} ทำแผล</div>
+    <div class="item-row">${chk(v.a10_2)} ตัดเล็บ สระผม</div>
+    <div class="item-row">${chk(v.a10_3)} วัดความดันโลหิต ${bpText}</div>
+    <div class="item-row">${chk(v.a10_4)} ประสาน/จัดหาวัสดุการแพทย์ ${escapeHtml(v.a10_4_text||"......................................")}</div>
+    <div class="item-row">${chk(v.a10_5)} แนะนำการทำบัตรสงเคราะห์ผู้สูงอายุ</div>
+    <div class="item-row">${chk(v.a10_6)} แนะนำการทำบัตรสงเคราะห์ผู้พิการ</div>
+    <div class="item-row">${chk(v.a10_7)} ให้คำแนะนำแก่ผู้ดูแล/ญาติ เรื่อง ${escapeHtml(v.a10_7_text||"...................................")}</div>
+    <div class="item-row">${chk(v.a10_8)} ประสานการช่วยเหลือที่จำเป็น ${escapeHtml(v.a10_8_text||"......................................")}</div>
+    <div class="item-row">◯ ${escapeHtml(v.a10_9_text||"..........................................................................................")}</div>
+  `;
+  rowsHtml += `<tr>
+    <td class="fw-semibold">10. อื่น ๆ</td>
+    <td>${other10}</td>
+    <td>${escapeHtml(v.eval10||"")}</td>
+  </tr>`;
+
+  const html = `
+    <div class="report-head">
+      <h5 class="center">บันทึกการปฏิบัติงานของผู้ดูแลผู้สูงอายุ (Care giver)</h5>
+      <div>ศูนย์ฟื้นฟูสมรรถภาพเพื่อพัฒนาคุณภาพชีวิตและส่งเสริมอาชีพผู้สูงอายุและผู้พิการ</div>
+      <div>เทศบาลตำบลคำใหญ่ อำเภอห้วยเม็ก จังหวัดกาฬสินธุ์</div>
+    </div>
+    <div style="margin-top:8px;">
+      <div>ชื่อ-สกุล <span class="field-line">${patName}</span>
+        &nbsp;&nbsp;อายุ <span class="field-line" style="min-width:60px;">${r.age||"-"}</span> ปี
+        &nbsp;&nbsp;กลุ่ม <span class="field-line" style="min-width:40px;">${r.group||"-"}</span></div>
+      <div class="mt-1">ที่อยู่ <span class="field-line" style="min-width:400px;">${escapeHtml(r.address||"-")}</span>
+        &nbsp;โทร <span class="field-line" style="min-width:120px;">${escapeHtml(r.phone||"-")}</span></div>
+      <div class="mt-1">
+        วันที่ <span class="field-line" style="min-width:40px;">${date.day}</span>
+        เดือน <span class="field-line" style="min-width:140px;">${date.month}</span>
+        พ.ศ. <span class="field-line" style="min-width:70px;">${date.year}</span>
+        &nbsp;&nbsp;เวลาที่ดูแล <span class="field-line" style="min-width:70px;">${v.visitTime||"......"}</span> น.
+        ถึง <span class="field-line" style="min-width:70px;">${v.visitTimeEnd||"......"}</span> น.
+      </div>
+    </div>
+    <table class="report-tbl">
+      <thead>
+        <tr>
+          <th style="width:22%;">กิจกรรม</th>
+          <th>รายละเอียดกิจกรรมการดูแล</th>
+          <th style="width:22%;">ประเมินผลการดูแล</th>
+        </tr>
+      </thead>
+      <tbody>${rowsHtml}</tbody>
+    </table>
+    ${(v.symptoms||v.management||v.referral||v.notes) ? `
+    <div style="margin-top:10px;">
+      ${v.symptoms ? `<div><b>อาการ/ปัญหาที่พบ:</b> ${escapeHtml(v.symptoms)}</div>` : ""}
+      ${v.management ? `<div><b>การจัดการ:</b> ${escapeHtml(v.management)}</div>` : ""}
+      ${v.referral && v.referral!=="ไม่มี" ? `<div><b>การส่งต่อ:</b> ${escapeHtml(v.referral)}</div>` : ""}
+      ${v.notes ? `<div><b>หมายเหตุ:</b> ${escapeHtml(v.notes)}</div>` : ""}
+    </div>` : ""}
+    <div class="sig-block">
+      <div class="sig">
+        <div>ลงชื่อ.................................................</div>
+        <div>( ${cg ? cg.fullName : (v.cgName||"-")} )</div>
+        <div>ผู้ดูแลผู้สูงอายุ (Care giver)</div>
+      </div>
+      <div class="sig">
+        <div>ลงชื่อ.................................................</div>
+        <div>(..................................................)</div>
+        <div>ผู้สูงอายุ / ญาติ / ผู้ดูแล</div>
+      </div>
+    </div>
+  `;
+  $("printArea").innerHTML = html;
+}
+
+function escapeHtml(s){
+  if(s===null||s===undefined) return "";
+  return String(s).replace(/[&<>"']/g, c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"
+  }[c]));
+}
+
 /* ---------- Events ---------- */
 document.addEventListener("DOMContentLoaded", ()=>{
   // Try resume session
@@ -917,6 +1271,7 @@ document.addEventListener("DOMContentLoaded", ()=>{
   $("btnClearUser").addEventListener("click", ()=>{$("userForm").reset();$("userId").value="";});
   $("btnRunReport").addEventListener("click", runReport);
   $("btnExportCsv").addEventListener("click", exportCsv);
+  $("btnPrintReport").addEventListener("click", ()=> window.print());
 });
 </script>
 </body>
